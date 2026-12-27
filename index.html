@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' blob:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14231f">
+<title>Tableau de bord</title>
+<link rel="icon" href="profil.png">
+<link rel="apple-touch-icon" href="profil.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body class="ferme">
+<nav aria-label="Sections">
+  <a class="marque" href="#/accueil"><img src="profil.png" alt=""><span>Tableau de bord</span></a>
+  <a href="#/accueil">Accueil</a>
+  <a href="#/videos">Vidéos <b id="n-videos" hidden></b></a>
+  <a href="#/programme">Programme</a>
+  <a href="#/statistiques">Statistiques</a>
+  <a href="#/reglages">Réglages</a>
+  <div class="voyants" id="voyants" aria-live="polite"></div>
+</nav>
+<main>
+  <div id="panne" class="bandeau rouge" role="alert" hidden></div>
+  <div id="taches" aria-live="polite"></div>
+  <section id="connexion" hidden></section>
+  <section id="accueil" hidden></section>
+  <section id="videos" hidden></section>
+  <section id="programme" hidden></section>
+  <section id="statistiques" hidden></section>
+  <section id="reglages" hidden></section>
+</main>
+<dialog id="question" aria-labelledby="q-titre">
+  <form method="dialog">
+    <h2 id="q-titre"></h2>
+    <div id="q-texte"></div>
+    <label id="q-champ" hidden><span></span><input id="q-valeur" autocomplete="off"></label>
+    <div class="boutons"><button value="oui" class="principal" id="q-oui"></button><button value="non" formnovalidate>Annuler</button></div>
+  </form>
+</dialog>
+<dialog id="deplacement" aria-labelledby="d-titre">
+  <form method="dialog">
+    <h2 id="d-titre">Déplacer cet envoi</h2>
+    <p id="d-texte" class="aide"></p>
+    <div class="champs">
+      <label>Date<input id="d-date" type="date" required></label>
+      <label>Heure<select id="d-heure" required></select></label>
+    </div>
+    <label class="seul">Comptes<select id="d-comptes"></select></label>
+    <p id="d-info" class="aide" role="status"></p>
+    <div class="boutons"><button value="oui" class="principal" id="d-oui">Déplacer</button><button value="non" formnovalidate>Annuler</button></div>
+  </form>
+</dialog>
+<div id="annonce" role="status"></div>
+<script src="girafe.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* Ce que la page web ajoute au style du tableau de bord. */
+.item,.bandeau,h3{overflow-wrap:anywhere}.item>*{min-width:0}code{white-space:nowrap}
+body.ferme nav{display:none}body.ferme{display:block}body.ferme main{margin:auto;max-width:720px}
+.couv{display:block;position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--encre);color:var(--papier);text-decoration:none}
+.couv img{width:100%;height:100%;object-fit:cover;display:block}
+.couv span{position:absolute;left:12px;right:12px;bottom:12px;background:var(--jaune);color:var(--encre);border-radius:9px;padding:10px;text-align:center;font-weight:800;font-size:15px;line-height:1.2}
+.version .accord{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:12px}
+.comptes small{color:var(--doux)}
+.comptes .choixdeux{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.etat.accordee{background:var(--eau);color:#fff}
+#connexion ol{margin-top:22px}#connexion form{display:block}
+#q-champ{display:block;margin-bottom:18px;font-weight:800}
+.jours{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:30px 28px;align-items:start}
+.jour h2{padding-bottom:8px;border-bottom:2px solid var(--encre)}.jour ul{list-style:none;padding:0}
+.jour li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:12px 0 12px 10px;border-bottom:1px solid var(--trait);border-left:5px solid transparent;font-size:15px;overflow-wrap:anywhere}
+.jour li p{color:var(--doux)}.jour time{font-weight:800;font-variant-numeric:tabular-nums}.jour li .boutons{margin-top:8px}.jour li button{padding:6px 12px;font-size:14px}
+.jour .attend{border-left-color:var(--jaune)}.jour .accorde{border-left-color:var(--eau)}.jour .passe{border-left-color:var(--trait)}
+.jour .libre{color:var(--doux);padding-block:7px}.jour .libre time{font-weight:500}
+#deplacement .aide{margin-top:8px}#deplacement label{font-weight:800}#deplacement .boutons{margin-top:14px}#d-info{min-height:1.5em}
+.comptes button.discret{padding:0;text-align:right}
+@media(max-width:960px){
+ nav{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+ nav .marque{width:auto;padding:0 4px 0 0}nav .marque span{display:none}nav .marque img{width:34px;height:34px}
+ nav a:not(.marque){padding:9px 10px;font-size:15px;white-space:nowrap}
+ .voyants{display:none}
+ article[id]{scroll-margin-top:64px}
+}
+@media(max-width:560px){
+ nav{gap:0;justify-content:space-between;padding:8px 4px}nav .marque{display:none}nav a:not(.marque){padding:9px 4px;font-size:12.5px}nav a b{margin-left:4px;min-width:20px;padding:0 5px;font-size:12px}
+ .item>button,.item>.lien-bouton,.reglage>button,.reglage>.lien-bouton,.reglage>.choix{justify-self:start}.journal .item{grid-template-columns:92px minmax(0,1fr)}
+ button,.lien-bouton{min-height:44px}
+ article{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .version .haut{flex-direction:column;gap:0}
+ .comptes div{flex-direction:column;align-items:flex-start;gap:4px}.comptes .choixdeux{justify-content:flex-start;flex-direction:row}
+}
+@media(max-width:380px){article{grid-template-columns:minmax(0,1fr)}}

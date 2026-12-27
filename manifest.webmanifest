@@ -1,0 +1,1 @@
+{"name": "Tableau de bord", "short_name": "Tableau", "start_url": "./", "display": "standalone", "background_color": "#f3efe4", "theme_color": "#14231f", "icons": [{"src": "profil.png", "sizes": "any", "type": "image/png"}]}
