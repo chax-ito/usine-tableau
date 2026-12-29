@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' blob:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' blob:; media-src blob:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
@@ -21,6 +21,7 @@
   <a href="#/videos">Vidéos <b id="n-videos" hidden></b></a>
   <a href="#/programme">Programme</a>
   <a href="#/statistiques">Statistiques</a>
+  <a href="#/marblink">Marblink</a>
   <a href="#/reglages">Réglages</a>
   <div class="voyants" id="voyants" aria-live="polite"></div>
 </nav>
@@ -32,6 +33,7 @@
   <section id="videos" hidden></section>
   <section id="programme" hidden></section>
   <section id="statistiques" hidden></section>
+  <section id="marblink" hidden></section>
   <section id="reglages" hidden></section>
 </main>
 <dialog id="question" aria-labelledby="q-titre">
@@ -58,5 +60,6 @@
 <div id="annonce" role="status"></div>
 <script src="girafe.js"></script>
 <script src="app.js"></script>
+<script src="marblink.js"></script>
 </body>
 </html>
