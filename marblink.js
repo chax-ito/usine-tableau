@@ -1,6 +1,7 @@
-/* Onglet Marblink : lit la branche « marblink » d'usine-regie, écrite par tableau.py de marblink-atelier. Lecture seule. */
+/* Marblink, vidéos et statistiques : lit la branche « marblink » d'usine-regie, écrite par tableau.py de marblink-atelier. Lecture seule. */
 const M_ETATS = {brouillon: 'Brouillon', programmee: 'Programmée', en_partie: 'En ligne en partie', en_ligne: 'En ligne', erreur: 'Envoi échoué', prete: 'Pas encore envoyée'};
-const M_FILTRES = {toutes: ['Toutes', () => true], avenir: ['À venir', v => ['brouillon', 'programmee', 'prete'].includes(v.etat)], en_ligne: ['En ligne', v => ['en_ligne', 'en_partie'].includes(v.etat)], erreur: ['En erreur', v => v.etat === 'erreur']};
+const M_FILTRES = {toutes: ['Toutes', () => true], avenir: ['À venir', v => ['brouillon', 'programmee', 'prete'].includes(v.etat)], en_ligne: ['En ligne', v => ['en_ligne', 'en_partie'].includes(v.etat)], erreur: ['En erreur', v => Object.values(v.envois).some(x => x.statut === 'error')]};
+const M_PAGES = ['marblink', 'marblink-statistiques'];
 let M = null, mLu = 0, mEnCours = false, mSouci = '', mFiltre = 'toutes';
 const mImages = {};
 const mFichier = async (nom, type) => URL.createObjectURL(new Blob([await (await github(`/contents/${nom}?ref=marblink`, {brut: true})).arrayBuffer()], {type}));
@@ -11,7 +12,7 @@ async function chargerMarblink() {
   try { M = await (await github('/contents/marblink.json?ref=marblink', {brut: true})).json(); mSouci = ''; }
   catch (x) { mSouci = x.code === 404 ? 'Aucun relevé Marblink pour l’instant.' : x instanceof TypeError ? 'Pas de connexion à GitHub. Nouvel essai dans une minute.' : x.message; }
   mLu = Date.now(); mEnCours = false;
-  if (!$('#marblink').hidden) dessinerMarblink();
+  if (M_PAGES.includes(ici())) PAGES[ici()]();
 }
 function mCompte(pf, x) {
   const passee = x?.statut === 'scheduled' && new Date(x.prevu_le) < Date.now();
@@ -32,6 +33,7 @@ function dessinerMarblink() {
     <div class="billes">${vs.filter(M_FILTRES[mFiltre][1]).map(v => `<div class="version" id="m-${+v.numero}">
       <div class="haut"><b>Épisode ${+v.numero}</b><span class="etat ${ech(v.etat)}">${M_ETATS[v.etat] || ech(v.etat)}</span></div>
       <div class="ecran">${v.couverture ? `<img data-bille="${ech(v.couverture)}" alt="">` : ''}${v.video ? bouton('Voir la vidéo', 'lireMarblink', {numero: v.numero}, 'principal') : '<span>Vidéo effacée après publication</span>'}</div>
+      ${v.video ? `<div class="actions">${bouton('Télécharger', 'telechargerMarblink', {numero: v.numero})}</div>` : ''}
       <p class="titre">${ech(v.titre)}</p>
       <div class="comptes">${TOUS.map(pf => mCompte(pf, v.envois[pf])).join('')}</div>
       <details data-cle="mr-${+v.numero}"><summary>Réponses</summary><ol>${v.reponses.map(r => `<li>${ech(r)}</li>`).join('')}</ol></details>
@@ -53,5 +55,48 @@ ACTIONS.lireMarblink = async d => {
     cadre.replaceChildren(lecteur);
   } catch (x) { b.textContent = 'Voir la vidéo'; annoncer(x instanceof TypeError ? 'La vidéo n’a pas pu être chargée.' : x.message, true); }
 };
-PAGES.marblink = dessinerMarblink;
+ACTIONS.telechargerMarblink = async d => {
+  const v = M.videos.find(x => x.numero === d.numero), b = $(`#m-${+d.numero} .actions button`);
+  b.disabled = true; b.textContent = 'Téléchargement…';
+  try {
+    const a = Object.assign(document.createElement('a'), {href: await mFichier(v.video, 'video/mp4'), download: `marblink-${String(+v.numero).padStart(3, '0')}.mp4`});
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (x) { annoncer(x instanceof TypeError ? 'La vidéo n’a pas pu être téléchargée.' : x.message, true); }
+  b.disabled = false; b.textContent = 'Télécharger';
+};
+
+const M_COLONNES = [['numero', 'Vidéo'], ['plateforme', 'Compte'], ['vues', 'Vues'], ['likes', 'J’aime'], ['commentaires', 'Commentaires'], ['partages', 'Partages'], ['publie_le', 'En ligne']];
+let mTri = {cle: 'publie_le', sens: -1};
+function dessinerMarblinkStats() {
+  if (Date.now() - mLu > 55000) chargerMarblink();
+  const ou = 'marblink-statistiques';
+  if (!M) return poser(ou, `<h1>Statistiques</h1><p class="aide">${ech(mSouci || 'Chargement…')}</p>`);
+  const vs = M.stats || [], {cle, sens} = mTri;
+  const lignes = [...vs].sort((a, b) => a[cle] == null ? 1 : b[cle] == null ? -1 : (a[cle] < b[cle] ? -1 : a[cle] > b[cle] ? 1 : 0) * sens).slice(0, 100);
+  const carte = pf => {
+    const de = vs.filter(v => v.plateforme === pf), lus = de.filter(v => v.vues != null), somme = k => lus.reduce((s, v) => s + (v[k] || 0), 0);
+    return `<div>${RESEAU[pf]}<strong>${lus.length ? nb(somme('vues')) : '–'}</strong><small>${lus.length ? `${somme('vues') < 2 ? 'vue' : 'vues'}, ${pl(somme('likes'), 'j’aime', 'j’aime')}, ${pl(somme('commentaires'), 'commentaire', 'commentaires')}` : de.length ? 'Chiffres pas encore transmis' : 'Rien en ligne'}<br>${pl(de.length, 'vidéo en ligne', 'vidéos en ligne')}</small></div>`;
+  };
+  const change = poser(ou, `<div class="tete"><h1>Statistiques</h1><span class="aide">Relevé du ${date(M.releve_le)}</span></div>
+    ${mSouci ? `<div class="bandeau rouge">${ech(mSouci)}</div>` : ''}
+    <div class="reseaux">${TOUS.map(carte).join('')}</div>
+    <div><div class="tete"><h2>Vues cumulées</h2><div class="legende">${TOUS.map((pf, i) => `<span><i style="background:var(--serie${i + 1})"></i>${RESEAU[pf]}</span>`).join('')}</div></div><div class="graphe"></div></div>
+    <div><h2>Par vidéo</h2>${lignes.length ? `<div class="defile" tabindex="0"><table><thead><tr>${M_COLONNES.map(([k, n]) => `<th aria-sort="${cle === k ? (sens > 0 ? 'ascending' : 'descending') : 'none'}"><button data-action="trierMarblink" data-d='{"cle":"${k}"}'>${n}${cle === k ? (sens > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
+      <tbody>${lignes.map(v => `<tr><td>${lien(v.titre, v.url)}</td><td>${RESEAU[v.plateforme] || ech(v.plateforme)}</td><td>${nb(v.vues)}</td><td>${nb(v.likes)}</td><td>${nb(v.commentaires)}</td><td>${nb(v.partages)}</td><td>${date(v.publie_le, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td></tr>`).join('')}</tbody></table></div>` : '<p class="rien">Les résultats s’afficheront ici après la première publication.</p>'}
+      <p class="aide" style="margin-top:12px">Chiffres transmis par Buffer et relevés chaque nuit. Un tiret veut dire que Buffer ne les a pas encore. Il ne donne pas le nombre d’abonnés.${vs.length > 100 ? ' Le tableau montre 100 lignes au plus.' : ''}</p></div>`);
+  const g = $(`#${ou} .graphe`);
+  if (change || !g.firstChild) courbe(g, {videos: [{plateforme: 'tiktok'}], courbes: M.courbes || []}, ['m']);
+}
+ACTIONS.trierMarblink = d => { mTri = {cle: d.cle, sens: mTri.cle === d.cle ? -mTri.sens : ['numero', 'plateforme'].includes(d.cle) ? 1 : -1}; dessinerMarblinkStats(); };
+
+/* Le menu suit la chaîne choisie tout en haut. */
+function mMenu() {
+  const m = M_PAGES.includes(location.hash.slice(2));
+  $('#menu-girafometre').hidden = $('#voyants').hidden = m; $('#menu-marblink').hidden = $('#marque-marblink').hidden = !m; $('nav .marque').hidden = m;
+  document.querySelectorAll('.chaines button').forEach((b, i) => b.setAttribute('aria-pressed', !!i === m));
+}
+PAGES.marblink = dessinerMarblink; PAGES['marblink-statistiques'] = dessinerMarblinkStats;
+addEventListener('hashchange', mMenu); mMenu();
+let mLargeur; addEventListener('resize', () => { clearTimeout(mLargeur); mLargeur = setTimeout(() => { if (M && ici() === M_PAGES[1]) { delete vues[M_PAGES[1]]; dessinerMarblinkStats(); } }, 150); });
 if (E) afficher();

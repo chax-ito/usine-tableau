@@ -17,12 +17,19 @@
 <body class="ferme">
 <nav aria-label="Sections">
   <a class="marque" href="#/accueil"><img src="profil.png" alt=""><span>Tableau de bord</span></a>
+  <a class="marque" id="marque-marblink" href="#/marblink" hidden><img src="marblink.png" alt=""><span>Marblink</span></a>
+  <div class="chaines choix" role="group" aria-label="Chaîne"><button data-action="aller" data-d='{"ou":"accueil"}' aria-pressed="true">Girafomètre</button><button data-action="aller" data-d='{"ou":"marblink"}' aria-pressed="false">Marblink</button></div>
+  <div class="menu" id="menu-girafometre">
   <a href="#/accueil">Accueil</a>
   <a href="#/videos">Vidéos <b id="n-videos" hidden></b></a>
   <a href="#/programme">Programme</a>
   <a href="#/statistiques">Statistiques</a>
-  <a href="#/marblink">Marblink</a>
   <a href="#/reglages">Réglages</a>
+  </div>
+  <div class="menu" id="menu-marblink" hidden>
+  <a href="#/marblink">Vidéos</a>
+  <a href="#/marblink-statistiques">Statistiques</a>
+  </div>
   <div class="voyants" id="voyants" aria-live="polite"></div>
 </nav>
 <main>
@@ -34,6 +41,7 @@
   <section id="programme" hidden></section>
   <section id="statistiques" hidden></section>
   <section id="marblink" hidden></section>
+  <section id="marblink-statistiques" hidden></section>
   <section id="reglages" hidden></section>
 </main>
 <dialog id="question" aria-labelledby="q-titre">

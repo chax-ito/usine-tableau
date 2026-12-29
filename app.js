@@ -280,11 +280,10 @@ function girafes() {
     Girafe.girafe(c, 96, 332, 316, {cou, allume: 1}); // le cou se déplie à mesure que le palier approche
   });
 }
-function courbe() {
-  const g = $('#graphe'); if (!g) return;
-  const ls = langueCourbe === 'toutes' ? ['fr', 'en'] : [langueCourbe];
-  const RS = S.videos.some(v => v.plateforme === 'tiktok') ? TOUS : PF, serie = pf => `var(--serie${TOUS.indexOf(pf) + 1})`;
-  const pts = S.courbes.map(j => ({jour: j.jour, ...Object.fromEntries(RS.map(pf => [pf, ls.reduce((s, l) => s + (j[pf + '_' + l] || 0), 0)]))}));
+function courbe(g = $('#graphe'), src = S, ls = langueCourbe === 'toutes' ? ['fr', 'en'] : [langueCourbe]) {
+  if (!g) return;
+  const RS = src.videos.some(v => v.plateforme === 'tiktok') ? TOUS : PF, serie = pf => `var(--serie${TOUS.indexOf(pf) + 1})`;
+  const pts = src.courbes.map(j => ({jour: j.jour, ...Object.fromEntries(RS.map(pf => [pf, ls.reduce((s, l) => s + (j[pf + '_' + l] || 0), 0)]))}));
   if (pts.length < 2) { g.innerHTML = '<p class="rien">La courbe apparaîtra dès le deuxième jour de publication.</p>'; return; }
   const L = Math.max(300, g.clientWidth), H = 250, m = {g: 52, d: 92, h: 12, b: 28}, max = Math.max(4, ...pts.flatMap(p => RS.map(pf => p[pf])));
   const pas = [1, 2, 5].flatMap(k => [...Array(9)].map((_, e) => k * 10 ** e)).sort((a, b) => a - b).find(p => max / p <= 4), haut = Math.ceil(max / pas) * pas;
