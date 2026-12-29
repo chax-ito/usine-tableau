@@ -77,6 +77,18 @@ function mClasser(vs, groupes) {
   const ls = Object.entries(g).map(([nom, x]) => ({nom, moyenne: Math.round(x.reduce((a, b) => a + b, 0) / x.length), n: x.length})).sort((a, b) => b.moyenne - a.moyenne), max = Math.max(1, ...ls.map(l => l.moyenne));
   return ls.length ? ls.map(l => `<div class="objectif"><span>${ech(l.nom)}</span><i style="--p:${l.moyenne / max * 100}%${l.moyenne ? '' : ';--mini:0px'}"></i><span>${pl(l.moyenne, 'vue', 'vues')} <small>(${pl(l.n, 'envoi', 'envois')})</small></span></div>`).join('') : '<p class="rien">Pas encore de chiffres.</p>';
 }
+/* Extrêmes contre classiques, à armes égales : même période (depuis l'épisode 12, veille du premier extrême), même réseau, au moins trois jours en ligne. Aucun écart annoncé avant cinq vidéos de chaque sorte. */
+const M_MIN = 5, M_DEBUT = 12;
+function mDifficulte(vs) {
+  const moyenne = (ls, k) => { const x = ls.map(v => v[k]).filter(n => n != null); return x.length ? x.reduce((a, b) => a + b, 0) / x.length : null; };
+  return TOUS.map(pf => {
+    const mures = vs.filter(v => v.plateforme === pf && v.numero >= M_DEBUT && v.vues != null && Date.now() - new Date(v.publie_le) > 3 * 864e5), dur = mures.filter(v => v.extreme), doux = mures.filter(v => !v.extreme);
+    const suite = Math.min(dur.length, doux.length) < M_MIN;
+    if (suite) return `<div>${RESEAU[pf]}<strong>–</strong><small>${dur.length} sur ${M_MIN} extrêmes<br>${doux.length < M_MIN ? `${doux.length} sur ${M_MIN}` : doux.length} classiques</small></div>`;
+    const a = moyenne(dur, 'vues'), b = moyenne(doux, 'vues'), e = b ? Math.round((a / b - 1) * 100) : null, ta = moyenne(dur, 'temps_moyen'), tb = moyenne(doux, 'temps_moyen');
+    return `<div>${RESEAU[pf]}<strong>${e == null ? '–' : `${e > 0 ? '+' : ''}${e} %`}</strong><small>de vues pour les extrêmes<br>Extrêmes : ${pl(Math.round(a), 'vue', 'vues')} en moyenne (${dur.length})<br>Classiques : ${pl(Math.round(b), 'vue', 'vues')} en moyenne (${doux.length})${ta != null && tb != null ? `<br>Temps regardé : ${mSec(ta)} contre ${mSec(tb)}` : ''}</small></div>`;
+  }).join('');
+}
 let mTri = {cle: 'publie_le', sens: -1};
 function dessinerMarblinkStats() {
   if (Date.now() - mLu > 55000) chargerMarblink();
@@ -94,6 +106,7 @@ function dessinerMarblinkStats() {
     <div><div class="tete"><h2>Vues cumulées</h2><div class="legende">${TOUS.map((pf, i) => `<span><i style="background:var(--serie${i + 1})"></i>${RESEAU[pf]}</span>`).join('')}</div></div><div class="graphe"></div></div>
     <div class="deux moitie"><div><h2>Vues moyennes par jeu</h2>${mClasser(vs, v => (v.jeux || []).map(j => M_JEUX[j] || j))}</div>
       <div><h2>Vues moyennes par heure</h2>${mClasser(vs, v => [`${+paris(v.publie_le).slice(11, 13)} h`])}</div></div>
+    <div><h2>Selon la difficulté</h2><div class="reseaux">${mDifficulte(vs)}</div><p class="aide" style="margin-top:12px">Seules les vidéos en ligne depuis au moins trois jours comptent. L’écart s’affiche à partir de ${M_MIN} vidéos de chaque sorte, et devient fiable avec une vingtaine.</p></div>
     <div><h2>Par vidéo</h2>${lignes.length ? `<div class="defile" tabindex="0"><table><thead><tr>${M_COLONNES.map(([k, n]) => `<th aria-sort="${cle === k ? (sens > 0 ? 'ascending' : 'descending') : 'none'}"><button data-action="trierMarblink" data-d='{"cle":"${k}"}'>${n}${cle === k ? (sens > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
       <tbody>${lignes.map(v => `<tr><td>${lien(v.titre, v.url)}</td><td>${RESEAU[v.plateforme] || ech(v.plateforme)}</td><td>${nb(v.vues)}</td><td>${nb(v.portee)}</td><td>${mSec(v.temps_moyen)}</td><td>${mPct(v.engagement)}</td><td>${nb(v.likes)}</td><td>${nb(v.commentaires)}</td><td>${nb(v.partages)}</td><td>${nb(v.enregistrements)}</td><td>${nb(v.abonnes)}</td><td>${date(v.publie_le, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td></tr>`).join('')}</tbody></table></div>` : '<p class="rien">Les résultats s’afficheront ici après la première publication.</p>'}
       <p class="aide" style="margin-top:12px">Buffer relève les réseaux une fois par jour, et cette page relit Buffer chaque nuit. Un tiret : ce réseau ne donne pas ce chiffre, ou pas encore. Le nombre total d’abonnés n’est pas fourni.${vs.length > 100 ? ' Le tableau montre 100 lignes au plus.' : ''}</p></div>`);
