@@ -27,6 +27,7 @@ body.ferme nav{display:none}body.ferme{display:block}body.ferme main{margin:auto
 .menu{display:contents}
 .chaines{border-color:var(--papier);margin-bottom:16px}.chaines button{flex:1;color:var(--papier);padding:9px 4px;font-size:14px}.chaines button+button{border-left-color:var(--papier)}
 .reseaux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--trait);border:1px solid var(--trait);border-radius:12px;overflow:hidden}
+.deux.moitie{grid-template-columns:repeat(2,minmax(0,1fr))}.moitie .objectif{grid-template-columns:150px 1fr 170px}.moitie .objectif span+i+span{text-align:right}.moitie h2{margin-bottom:10px}.moitie small{color:var(--doux)}
 .reseaux div{background:var(--clair);padding:18px 20px}.reseaux strong{display:block;font:400 34px/1.1 Titre,sans-serif;margin:4px 0 6px}.reseaux small{color:var(--doux);font-size:14px;display:block}
 @media(max-width:960px){
  nav{position:sticky;top:0;z-index:5;padding:8px 10px;gap:8px 4px}
@@ -44,5 +45,6 @@ body.ferme nav{display:none}body.ferme{display:block}body.ferme main{margin:auto
  .version .haut{flex-direction:column;gap:0}
  .comptes div{flex-direction:column;align-items:flex-start;gap:4px}.comptes .choixdeux{justify-content:flex-start;flex-direction:row}
 }
-@media(max-width:560px){.billes,.reseaux{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){.deux.moitie{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.moitie .objectif{grid-template-columns:1fr auto}.billes,.reseaux{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){article{grid-template-columns:minmax(0,1fr)}}

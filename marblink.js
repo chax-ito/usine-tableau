@@ -66,7 +66,17 @@ ACTIONS.telechargerMarblink = async d => {
   b.disabled = false; b.textContent = 'Télécharger';
 };
 
-const M_COLONNES = [['numero', 'Vidéo'], ['plateforme', 'Compte'], ['vues', 'Vues'], ['likes', 'J’aime'], ['commentaires', 'Commentaires'], ['partages', 'Partages'], ['publie_le', 'En ligne']];
+const M_COLONNES = [['numero', 'Vidéo'], ['plateforme', 'Compte'], ['vues', 'Vues'], ['portee', 'Personnes touchées'], ['temps_moyen', 'Temps regardé'], ['engagement', 'Engagement'], ['likes', 'J’aime'], ['commentaires', 'Commentaires'], ['partages', 'Partages'], ['enregistrements', 'Enregistrements'], ['abonnes', 'Abonnés gagnés'], ['publie_le', 'En ligne']];
+const M_JEUX = {compter: 'Combien de billes', cible: 'Une seule couleur', rouges: 'Une seule couleur', couleur: 'La couleur manquante', addition: 'Addition flash', boite: 'La boîte', disparue: 'La bille disparue', six: 'Les 6 et les 9', duel: 'Plus de l’une ou de l’autre'};
+const M_DIRECT = {youtube: 'https://studio.youtube.com', instagram: 'https://www.instagram.com/marblink.9/', tiktok: 'https://www.tiktok.com/tiktokstudio/content'};
+const mPct = x => x == null ? '–' : x.toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' %', mSec = x => x == null ? '–' : x.toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' s';
+/* Moyenne de vues par groupe, du meilleur au moins bon ; une vidéo peut appartenir à plusieurs groupes. */
+function mClasser(vs, groupes) {
+  const g = {};
+  for (const v of vs) if (v.vues != null) for (const k of new Set(groupes(v))) (g[k] ||= []).push(v.vues);
+  const ls = Object.entries(g).map(([nom, x]) => ({nom, moyenne: Math.round(x.reduce((a, b) => a + b, 0) / x.length), n: x.length})).sort((a, b) => b.moyenne - a.moyenne), max = Math.max(1, ...ls.map(l => l.moyenne));
+  return ls.length ? ls.map(l => `<div class="objectif"><span>${ech(l.nom)}</span><i style="--p:${l.moyenne / max * 100}%${l.moyenne ? '' : ';--mini:0px'}"></i><span>${pl(l.moyenne, 'vue', 'vues')} <small>(${pl(l.n, 'envoi', 'envois')})</small></span></div>`).join('') : '<p class="rien">Pas encore de chiffres.</p>';
+}
 let mTri = {cle: 'publie_le', sens: -1};
 function dessinerMarblinkStats() {
   if (Date.now() - mLu > 55000) chargerMarblink();
@@ -76,15 +86,17 @@ function dessinerMarblinkStats() {
   const lignes = [...vs].sort((a, b) => a[cle] == null ? 1 : b[cle] == null ? -1 : (a[cle] < b[cle] ? -1 : a[cle] > b[cle] ? 1 : 0) * sens).slice(0, 100);
   const carte = pf => {
     const de = vs.filter(v => v.plateforme === pf), lus = de.filter(v => v.vues != null), somme = k => lus.reduce((s, v) => s + (v[k] || 0), 0);
-    return `<div>${RESEAU[pf]}<strong>${lus.length ? nb(somme('vues')) : '–'}</strong><small>${lus.length ? `${somme('vues') < 2 ? 'vue' : 'vues'}, ${pl(somme('likes'), 'j’aime', 'j’aime')}, ${pl(somme('commentaires'), 'commentaire', 'commentaires')}` : de.length ? 'Chiffres pas encore transmis' : 'Rien en ligne'}<br>${pl(de.length, 'vidéo en ligne', 'vidéos en ligne')}</small></div>`;
+    return `<div>${RESEAU[pf]}<strong>${lus.length ? nb(somme('vues')) : '–'}</strong><small>${lus.length ? `${somme('vues') < 2 ? 'vue' : 'vues'}, ${pl(somme('likes'), 'j’aime', 'j’aime')}, ${pl(somme('commentaires'), 'commentaire', 'commentaires')}` : de.length ? 'Chiffres pas encore transmis' : 'Rien en ligne'}<br>${pl(de.length, 'vidéo en ligne', 'vidéos en ligne')}${lus.length ? `<br>${pl(Math.round(somme('vues') / lus.length), 'vue', 'vues')} par vidéo<br>Chiffres du ${date(lus.map(v => v.chiffres_du).filter(Boolean).sort().pop())}` : ''}<br>${lien('Voir en direct', M_DIRECT[pf])}</small></div>`;
   };
   const change = poser(ou, `<div class="tete"><h1>Statistiques</h1><span class="aide">Relevé du ${date(M.releve_le)}</span></div>
     ${mSouci ? `<div class="bandeau rouge">${ech(mSouci)}</div>` : ''}
     <div class="reseaux">${TOUS.map(carte).join('')}</div>
     <div><div class="tete"><h2>Vues cumulées</h2><div class="legende">${TOUS.map((pf, i) => `<span><i style="background:var(--serie${i + 1})"></i>${RESEAU[pf]}</span>`).join('')}</div></div><div class="graphe"></div></div>
+    <div class="deux moitie"><div><h2>Vues moyennes par jeu</h2>${mClasser(vs, v => (v.jeux || []).map(j => M_JEUX[j] || j))}</div>
+      <div><h2>Vues moyennes par heure</h2>${mClasser(vs, v => [`${+paris(v.publie_le).slice(11, 13)} h`])}</div></div>
     <div><h2>Par vidéo</h2>${lignes.length ? `<div class="defile" tabindex="0"><table><thead><tr>${M_COLONNES.map(([k, n]) => `<th aria-sort="${cle === k ? (sens > 0 ? 'ascending' : 'descending') : 'none'}"><button data-action="trierMarblink" data-d='{"cle":"${k}"}'>${n}${cle === k ? (sens > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
-      <tbody>${lignes.map(v => `<tr><td>${lien(v.titre, v.url)}</td><td>${RESEAU[v.plateforme] || ech(v.plateforme)}</td><td>${nb(v.vues)}</td><td>${nb(v.likes)}</td><td>${nb(v.commentaires)}</td><td>${nb(v.partages)}</td><td>${date(v.publie_le, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td></tr>`).join('')}</tbody></table></div>` : '<p class="rien">Les résultats s’afficheront ici après la première publication.</p>'}
-      <p class="aide" style="margin-top:12px">Chiffres transmis par Buffer et relevés chaque nuit. Un tiret veut dire que Buffer ne les a pas encore. Il ne donne pas le nombre d’abonnés.${vs.length > 100 ? ' Le tableau montre 100 lignes au plus.' : ''}</p></div>`);
+      <tbody>${lignes.map(v => `<tr><td>${lien(v.titre, v.url)}</td><td>${RESEAU[v.plateforme] || ech(v.plateforme)}</td><td>${nb(v.vues)}</td><td>${nb(v.portee)}</td><td>${mSec(v.temps_moyen)}</td><td>${mPct(v.engagement)}</td><td>${nb(v.likes)}</td><td>${nb(v.commentaires)}</td><td>${nb(v.partages)}</td><td>${nb(v.enregistrements)}</td><td>${nb(v.abonnes)}</td><td>${date(v.publie_le, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</td></tr>`).join('')}</tbody></table></div>` : '<p class="rien">Les résultats s’afficheront ici après la première publication.</p>'}
+      <p class="aide" style="margin-top:12px">Buffer relève les réseaux une fois par jour, et cette page relit Buffer chaque nuit. Un tiret : ce réseau ne donne pas ce chiffre, ou pas encore. Le nombre total d’abonnés n’est pas fourni.${vs.length > 100 ? ' Le tableau montre 100 lignes au plus.' : ''}</p></div>`);
   const g = $(`#${ou} .graphe`);
   if (change || !g.firstChild) courbe(g, {videos: [{plateforme: 'tiktok'}], courbes: M.courbes || []}, ['m']);
 }
